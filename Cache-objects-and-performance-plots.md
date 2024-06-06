@@ -12,6 +12,8 @@
   * [Structure of the config files: plotting](#structure-of-the-config-files-plotting)
   * [Turn-on curves](#turn-on-curves)
   * [Scalings](#scalings)
+* [Object Definitions](#object-definitions)
+  * [Configuration](#configuration)
 
 ## Caching the NTuple trees
   **Note: The repository includes a symlink to a location on `eos` where usually all needed caching files already exist.**
