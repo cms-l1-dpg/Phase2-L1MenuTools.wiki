@@ -139,14 +139,17 @@
 
     *  `object`: the reference object to be used for the plots. The same list of particle names that can be used for [`<GEN_PART>` in the cache step](#structure-of-the-config-files:-cache-step).
 
-    * `suffix`: the observable to be used for the computation of the efficiencies and in the plots. Typically `"Pt"` or `"Eta"`.
+    * `x_arg`: the observable to be used for the computation of the efficiencies and in the plots. Typically `"Pt"` or `"Eta"`.
 
     * `label`: the label to be used for the legend of the plots.
 
     * `cuts`: divided between `object` and `event`. The former refer to cuts applied to *all* the reference object on an event-by-event basis, while the latter defines cuts to be applied to particles in each event. In the example above, all the events with `|eta|>2.4` are discarded. For the remaining events, we keep only particles that have gen-level isolation (`dr_0.3`) < 0.15 and `|eta|>1.5`. In order to specify a cut one needs to put in curly brackets the lowercase name of the observable as it can be found in the `awkward` arrays used as inputs. For example: `abs({eta})`, `{pt}`, `{dr_0.3}`, etc...
-    **Note:** gen-level isolation between leptons and all the final state particles is computed [here](https://github.com/bonanomi/Phase2-L1MenuTools/blob/main/objectPerformance/src/cache_objects.py#L201-211) for different values of deltaR and stored in arrays called `dr_deltaR` (available for `deltaR=[0.1, 0.15, 0.2, 0.3, 1.5]`). In the config files one should always be using `{dr_0.3}` (unless agreed upon differently with the L1-PhaseIIMenu group).
+    **Note:** gen-level isolation between leptons and all the final state particles is computed [here](https://github.com/cms-l1-dpg/Phase2-L1MenuTools/blob/40f36ce970c92cd6d1f9df6e5de1b9ba9f810179/menu_tools/caching/cache_objects.py#L225) for different values of deltaR and stored in arrays called `dr_deltaR` (available for `deltaR=[0.1, 0.15, 0.2, 0.3, 1.5]`). In the config files one should always be using `{dr_0.3}` (unless agreed upon differently with the L1-PhaseIIMenu group).
 
-  * `test_objects`: several objects can be specified under this field. These define all the L1 objects (*test objects*) for which efficiencies and scalings will be computed. Each test object can be speficied with a new `<TEST_OBJ>` key, which has to reflect the name of the `.parquet` file to be loaded (i.e. `cache/<VERSION>/<VERSION>_<SAMPLE>_<TEST_OBJ>.parquet`), and comes with the following fields:
+  * `test_objects`: several objects can be specified under this field. These define all the L1 objects (*test objects*) for which efficiencies and scalings will be computed. Each test object is specified by referencing `<TEST_OBJ>:<OBJ_ID>:<ETA_REGION>`. The object properties (meaning cuts, eta regions, etc.) are defined in `configs/<VERSION>/objects/`.
+
+
+key, which has to reflect the name of the `.parquet` file to be loaded (i.e. `cache/<VERSION>/<VERSION>_<SAMPLE>_<TEST_OBJ>.parquet`), and comes with the following fields:
 
     * `suffix`: the observable to be used for the computation of the efficiencies and in the plots. It has to be the same used for the reference object.
     **Note:** For `trackerHT`, `phase1PuppiHT`, `trackerMHT`, and `trackerMET` objects the `<OBSERVABLE>` in `suffix` needs to be left empty (i.e. `""`) because for these objects only the transverse momentum is stored in the input ntuples (in a `TBranch` with the same name of the object).
