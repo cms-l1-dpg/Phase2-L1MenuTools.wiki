@@ -10,4 +10,4 @@ The general workflow can be summarised as follows:
 
 For each of these steps configuration files in `yaml` format need to be written that are organised in `configs`.
 
-For further details and instructions see the markdown files in `docs/`.
+For further details and instructions see the markdown files in `docs/` as well as the [Phase II L1 Trigger Menu Tools TWiki Page](https://twiki.cern.ch/twiki/bin/viewauth/CMS/PhaseIIL1TriggerMenuTools).
