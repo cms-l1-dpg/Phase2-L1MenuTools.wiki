@@ -14,6 +14,8 @@
   * [Scalings](#scalings)
 
 ## Caching the NTuple trees
+  **Note: The repository includes a symlink to a location on `eos` where usually all needed caching files already exist.**
+
   In order to run the next steps, the object
   `TTrees` from the L1NTuples need to be cached
   as `awkward` arrays saved into `.parquet` files.
@@ -58,28 +60,28 @@
   * `"all"` in all the other cases (MET and jets). When the `"all"` keyword is used, the framework will load all the branches in `genTree/L1GenTree` that start with `<GEN_PART>` (e.g. for `jet` it will load `jetPt`, `jetEta`, `jetPhi`, `jetM`).
   **Note:** In principle you can use the `"all"` for all the objects. However, if there are empty branches for a given object, the code might crash.
 
-  For `<L1_OBJ>` one can specify all the objects that are documented for each release in [this Google Doc](https://docs.google.com/spreadsheets/d/1u3IjbePHyQnABg1nel06ITG1kO1bG0k5yw0zc_KqqHM/edit#gid=1105636672).
+  For `<L1_OBJ>` one can specify all the objects that are documented for each release in [this Google Doc](https://docs.google.com/spreadsheets/d/1u3IjbePHyQnABg1nel06ITG1kO1bG0k5yw0zc_KqqHM/edit?usp=sharing).
   As `<L1_BRANCHES>` one specifies the list of branches to be loaded for a given `<L1_OBJ>`. Similarly to the `<GEN_PART>`, one can use the `"all"` keyword to load all the branches in the `TTree` that start with `<L1_OBJ>`.
 
-  For reference, the branches used for each object in the current `C++` version of the tools can be found [here](https://github.com/FHead/Phase2-L1MenuTools/blob/main/ObjectPerformances/V22Processing/source/Messenger.cpp#L222-566).
+  For reference, the branches used for each object in the legacy `C++` version of the tools can be found [here](https://github.com/FHead/Phase2-L1MenuTools/blob/main/ObjectPerformances/V22Processing/source/Messenger.cpp#L222-566).
 
 ## Efficiency and Scalings
   The `plotter.py` script can be used to produce matching efficiencies, turn-on curves, and L1 scaling plots. It can be run with
 
   ```
-    ./src/plotter.py cfg_plots/<PLT_CONFIG>.yaml 
+    object_performance configs/<VERSION>/object_performance/<PLOT_CONFIG>.yaml 
   ```
 
-  where `<PLT_CONFIG>.yaml` is a config file in `cfg_plots` that can be used to specify:
+  where `<PLOT_CONFIG>.yaml` is a config file that is usually stored in the path given above.
 
-  * Cuts (e.g. eta, pT, isolation, and quality criteria) on the gen-level and L1 objects.
+  * Cuts (e.g. eta, pT, isolation, and quality criteria) on the gen-level.
 
   * List of L1 objects to be included in the same plot for a given gen-level object.
 
   * Plotting features such as axes labels and binning of the histograms used for the computation of the efficiencies.
 
-  The outputs will be written to the `outputs/<VERSION>` directory, where `<VERSION>` is the version of the ntuples used for the plots as specified in the `.yaml` config file (more details on the config file are given below).
-  In the current version of the code, the plots will be saved in three folders under `outputs/<VERSION>`:
+  The outputs will be written to the `outputs/<VERSION>/object_performance` directory, where `<VERSION>` is the version of the ntuples used for the plots as specified in the `.yaml` config file (more details on the config file are given below).
+  The plots are saved in three subfolders:
 
   * `distributions`: plots of the distributions (histograms) used to compute the efficiencies. For each efficiency curve plotted, these plots depict the distributions used for as numberator and denumerator in the computation of the efficiencies.
 
@@ -93,10 +95,11 @@
   ```
     <CONFIG_TITLE>:
       sample: <INPUT_SAMPLE>
-      default_version: <VERSION>
+      version: <VERSION>
+      match_test_to_ref: True/False
       reference_object:
         object: "<GEN_LEVEL_OBJECT>"
-        suffix: "<OBSERVABLE>"
+        x_arg: "<OBSERVABLE>"
         label: "<GEN_LABEL>"
         cuts:
           event:
@@ -105,13 +108,9 @@
           object:
             - "abs({eta}) < 2.4"
       test_objects:
-        <TEST_OBJ>:
-          suffix: "<OBSERVABLE>"
-          label: "<L1_OBJ_LABEL>"
-          match_dR: <DELTAR>
-          cuts:
-            - "abs({eta}) < 2.4"
-            - "{passesloosetrackid} == 1"
+        <TEST_OBJ>:<OBJ_ID>:<ETA_REGION>
+        ...
+        <TEST_OBJ>:<OBJ_ID>:<ETA_REGION>
       xlabel: "Gen. $p_T$ (GeV)"
       ylabel: "Matching Efficiency (Endcap)"
       binning:
@@ -122,9 +121,9 @@
 
   where:
 
-  * `<CONFIG_TITLE>`: descriptive name of the plot (e.g. `ElectronsMatchingBarrel`). This string is used as a name plots saved in `outputs/<VERSION>`.
+  * `<CONFIG_TITLE>`: descriptive name of the plot (e.g. `ElectronsMatchingBarrel`). This string is used as a prefix for the output filenames.
 
-  * `<SAMPLE>`: identifier of the sample from which the objects should be taken. This string should reflect the one used in the cache step, e.g. `DY`, `TT`, `VBFHToTauTau`, `GluGluToGG`, `GluGluToHHTo2B2Tau`.
+  * `<SAMPLE>`: identifier of the sample from which the objects should be taken. This string should reflect the one used in the cache step, e.g. `DYLL_M50`, `TT`, `Hgg`, `VBFHToTauTau`, `GluGluToGG`, `GluGluToHHTo2B2Tau`.
 
   * `<VERSION>`: identifier of the version of the ntuples to be used. Also this filed should reflect the one used in the config file for the cache step.
 
