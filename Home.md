@@ -1,7 +1,11 @@
-This repository contains the python-based framework for the measurement of matching efficiencies, trigger turn-on curves, and scalings for the assessment of the physics performance of the CMS Phase-2 L1 Menu.
+This repository contains the python-based framework for the measurement of matching efficiencies, trigger turn-on curves, scalings and rates for the assessment of the physics performance of the CMS Phase-2 L1 Menu.
 
-The assessment of the object performance is done with the code contained in [`objectPerformance`](https://github.com/bonanomi/Phase2-L1MenuTools/tree/main/objectPerformance), for which a schematic representation of the workflow is given below:
+The general workflow can be summarised as follows:
+1. Run `cache_objects` to produce input files for all following steps
+2. Run `object_performance` to produce turnons and scalings
+3. Run `rate_plots` to get the rates an individual object contributes as a function of the threshold
+4. Run `rate_table` to evaluate the rate of the entire menu
 
-![L1ToolsWorkflow](https://user-images.githubusercontent.com/19261234/204768851-df813ab3-71c5-4868-b87c-47401c939422.jpeg)
+For each of these steps configuration files in `yaml` format need to be written that are organised in `configs`.
 
-In the [Cache objects and performance plots](https://github.com/bonanomi/Phase2-L1MenuTools/wiki/Cache-objects-and-performance-plots) wiki page, you can find more detailed instructions on how to set up the config files used for the cache and plotting steps.
+For further details and instructions see the markdown files in `docs/`.
