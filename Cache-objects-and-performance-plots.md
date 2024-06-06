@@ -149,18 +149,6 @@
   * `test_objects`: several objects can be specified under this field. These define all the L1 objects (*test objects*) for which efficiencies and scalings will be computed. Each test object is specified by referencing `<TEST_OBJ>:<OBJ_ID>:<ETA_REGION>`. The object properties (meaning cuts, eta regions, etc.) are defined in `configs/<VERSION>/objects/`.
 
 
-key, which has to reflect the name of the `.parquet` file to be loaded (i.e. `cache/<VERSION>/<VERSION>_<SAMPLE>_<TEST_OBJ>.parquet`), and comes with the following fields:
-
-    * `suffix`: the observable to be used for the computation of the efficiencies and in the plots. It has to be the same used for the reference object.
-    **Note:** For `trackerHT`, `phase1PuppiHT`, `trackerMHT`, and `trackerMET` objects the `<OBSERVABLE>` in `suffix` needs to be left empty (i.e. `""`) because for these objects only the transverse momentum is stored in the input ntuples (in a `TBranch` with the same name of the object).
-
-    * `label`: label for the test object (used in the legend of the plots).
-
-    * `match_dR`: a number here defines the deltaR cut to be used in the matching between reference (gen-level) and test (L1) objects. If this field is not included in `<TEST_OBJ>`, no deltaR matching is performed.
-
-    * `cuts`: Additional cuts to be applied on the test object. Similarly to the reference object, the lowercase name of the observable used for the cut needs to be placed within curly brackets (e.g. `{eta}`, `{pt}` etc).
-    **Note:** For test objects one can place here also quality cuts, e.g. `{passesloosetrackid} == 1` in the example above. What cuts and observables need to be used can be assessed from the [objects Google Doc](https://docs.google.com/spreadsheets/d/1u3IjbePHyQnABg1nel06ITG1kO1bG0k5yw0zc_KqqHM/edit#gid=1105636672), the [PhaseII-Menu TWiki](https://twiki.cern.ch/twiki/bin/view/CMS/PhaseIIL1TriggerMenuTools), or with private communications with the L1 PhaseII-Menu conveners.
-
   Additional fields to be specified in the `.yaml` config file are:
 
   * `xlabel` and `ylabel`: self-explanatory. x and y-label of the plots.
@@ -183,26 +171,6 @@ key, which has to reflect the name of the `.parquet` file to be loaded (i.e. `ca
   For example, if `<LIST_OF_THRESHOLDS>` is `[10, 20]` and `suffix` is `pt`, turn-on curves for test objects with a cut at `10` and `20` GeV on `pt` will be produced.
   The L1 turn-on efficiency curves are defined as the ratio between the reference object `suffix` observable matched to L1 `suffix` observable, with a cut at the different `<LIST_OF_THRESHOLDS>` values, and the matched distribution without any cut on the L1 `suffix` observable.
 
-  Certain test objects are defined by the application of particular quality criteria (e.g. isolation cuts or quality cuts). These can be included in the config file by specifying additional cuts in the corresponding `<TEST_OBJ>` field:
-
-  * Quality cuts: a set of quality criteria is defined in [`quality_obj`](https://github.com/bonanomi/Phase2-L1MenuTools/blob/main/objectPerformance/src/quality_obj.py#L67-138) and can be used on the test objects by specifying the `quality_id` field for a given `<TEST_OBJ>`, for example:
-
-  ```
-     quality_id: "QUAL_BarrelNoneEndcap3"
-  ```
-  
-  which `quality_id` to be used (if any), or the possible inclusion of new ones, depends on the recommendations of the L1PhaseII Menu team (the current ones are documented in the [objects Google Doc](https://docs.google.com/spreadsheets/d/1u3IjbePHyQnABg1nel06ITG1kO1bG0k5yw0zc_KqqHM/edit#gid=1105636672).
-
-  * Isolation cuts: for some test objects it may be required to apply some cuts on the L1 isolation. These cuts can have different values for barrel and endcaps. They can be defined by including three additional fields for a given `<TEST_OBJ>`:
-
-  ```
-     iso_BB: <BARREL_CUT>
-     iso_EE: <ENDCAP_CUT>
-     iso_branch: <ISO_BRANCH>
-  ```
-
-  where `<BARREL_CUT>` and `<ENDCAP_CUT>` define the isolation cuts to be applied in the barrel and endcaps, respectively. `<ISO_BRANCH>` is the lowercase string that defines the name of the `awkward` array (equivalently, `TBranch` in the input `TTree`s) that contains the L1 isolation (e.g. `trkiso` for tracker electrons).
-
   For reference, to compare with the `C++` version, the distributions used for the computation of the efficiencies are defined [in this (and similar) scripts](https://github.com/FHead/Phase2-L1MenuTools/blob/main/ObjectPerformances/Efficiency/scripts/V22EGPlots.sh) under `--numerator` and `--denumerator`. The corresponding objects are defined in [this config file](https://github.com/FHead/Phase2-L1MenuTools/blob/main/ObjectPerformances/V22Processing/config/20220202.config).
  
 #### Scalings
@@ -224,3 +192,60 @@ key, which has to reflect the name of the `.parquet` file to be loaded (i.e. `ca
   * `<THRESHOLD>` defines the position to be found on the turn-on efficiency curve (e.g. `0.95` for 95%).
 
   The scalings are built, for a given reference object, using the threshold values defined in [`scaling_thresholds`](https://github.com/bonanomi/Phase2-L1MenuTools/blob/main/objectPerformance/cfg_plots/scaling_thresholds.yaml).
+
+### Object definitions
+Objects are defined centrally and can be used by referencing them in the configs of both the `object_performance` as well as the `rate` part of the tools. This prevents the definitions of objects diverting between parts of the code and defines a clear interface for the scalings, that are computed per `eta_region` as defined in the object.
+#### Configuration
+The objects are defined in `yaml` files like everything else in these menu tools. Here is an example of a object config:
+
+```
+L1gmtTkMuon:
+  label: "GMT TkMuon"
+  match_dR: 0.1 
+  eta_ranges:
+    inclusive: [0, 7]
+    barrel: [0, 0.83]
+    overlap: [0.83, 1.24]
+    endcap: [1.24, 2.4]
+  ids:
+    default:
+      label: "GMT TkMuon, Loose ID"
+      cuts:
+        inclusive:
+          - "{hwQual} >= 3"
+    VLoose: # x.numberOfMatches() > 0
+      label: "GMT TkMuon, VLoose ID" 
+      cuts:
+        inclusive:
+          - "{hwQual} >= 1"
+    Loose: # x.numberOfMatches() >1
+      label: "GMT TkMuon, Loose ID" 
+      cuts:
+        inclusive:
+          - "{hwQual} >= 3"
+    Medium: # x.stubs().size()>1
+      label: "GMT TkMuon, Medium ID" 
+      cuts:
+        inclusive:
+          - "{hwQual} >= 7"
+    Tight: # x.numberOfMatches()>2
+      label: "GMT TkMuon, Tight ID" 
+      cuts:
+        inclusive:
+          - "{hwQual} >= 15"
+```
+    * `x_arg`: the observable to be used for the computation of the efficiencies and in the plots. It has to be the same used for the reference object.
+    **Note:** For `trackerHT`, `phase1PuppiHT`, `trackerMHT`, and `trackerMET` objects the `<OBSERVABLE>` in `suffix` needs to be left empty (i.e. `""`) because for these objects only the transverse momentum is stored in the input ntuples (in a `TBranch` with the same name of the object).
+
+    * `label`: label for the test object (used in the legend of the plots).
+
+    * `match_dR`: a number here defines the deltaR cut to be used in the matching between reference (gen-level) and test (L1) objects. If this field is not included in `<TEST_OBJ>`, no deltaR matching is performed.
+
+    * `eta_ranges`: eta ranges for which different ids/cuts are to be defined
+
+    * `ids`: IDs with different cut criteria etc.
+
+The cuts are then defined in the individual IDs. The name of each ID is the outermost key (`default`, `VLoose`, ... in the example above). A label for plotting and cuts can be defined. The `cuts` are key value pairs, where the keys have to correspond to one of the defined `eta_regions` and all cuts defined below it will be applied to this region only. Similarly to the reference object, the lowercase name of the observable used for the cut needs to be placed within curly brackets (e.g. `{eta}`, `{pt}` etc).
+
+    What cuts and observables need to be used can be assessed from the [objects Google Doc](https://docs.google.com/spreadsheets/d/1u3IjbePHyQnABg1nel06ITG1kO1bG0k5yw0zc_KqqHM/edit#gid=1105636672), the [PhaseII-Menu TWiki](https://twiki.cern.ch/twiki/bin/view/CMS/PhaseIIL1TriggerMenuTools), or with private communications with the L1 PhaseII-Menu conveners.
+
